@@ -1,5 +1,6 @@
 const fs = require("fs");
 const os = require("os");
+const path = require("path");
 const binding = require("bindings")("binding");
 const noop = () => {};
 const warn = console.warn || noop;
@@ -8,6 +9,10 @@ const DEFAULT_BUFFER_SIZE = 10485760;
 class SharedNodeBuffer {
   constructor(key, size) {
     const filepath = `${os.tmpdir()}/${key}`;
+    const rel = path.relative(os.tmpdir(), filepath);
+    if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+      throw new TypeError(`SharedNodeBuffer: invalid key(${key})`);
+    }
     size = Number(size);
     size = size && !isNaN(size) && size > 0 ? size : DEFAULT_BUFFER_SIZE;
 
